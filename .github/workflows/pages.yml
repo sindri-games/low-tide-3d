@@ -1,7 +1,7 @@
-name: Low Tide 3D WebGPU preview
+name: Low Tide • The moving home
 on:
   push:
-    branches: [main, poc/isometric-crawler, integration/sindri-3d]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -20,13 +20,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: low-tide-3d
-      # Engine PR #507 (3D update): character controller, model collision and
-      # orbit camera. Bump this pin deliberately when adopting a newer head.
-      - name: Checkout Sindri engine PR #507
+      - name: Read the engine pin
+        id: pin
+        run: echo "sha=$(cat low-tide-3d/.sindri-engine)" >> "$GITHUB_OUTPUT"
+      - name: Check out pinned Sindri
         uses: actions/checkout@v4
         with:
           repository: vardirhq/sindri-engine
-          ref: 7b480171be04270ab515cf5a8ebcfaefa2af7eaa
+          ref: ${{ steps.pin.outputs.sha }}
           path: sindri-engine
       - name: Identify Sindri revision
         id: sindri-revision
@@ -51,34 +52,28 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libudev-dev pkg-config libvulkan1 mesa-vulkan-drivers
-      - name: Generate clean crawler base
+      - name: Check the 2D project
         working-directory: low-tide-3d
-        run: python3 scripts/make_clean_crawler.py
-      - name: Validate crawler module layout
-        working-directory: low-tide-3d
-        run: python3 -m unittest discover -s tests -p 'test_crawler_modules.py'
-      - name: Validate equipment slot contract
-        working-directory: low-tide-3d
-        run: python3 scripts/validate_equipment_slots.py
-      - name: Validate salvage asset contracts
-        working-directory: low-tide-3d
-        run: python3 -m unittest discover -s tests -p 'test_salvage_assets.py'
-      - name: Validate Keeper character assets
-        working-directory: low-tide-3d
-        run: python3 -m unittest discover -s tests -p 'test_keeper_asset.py'
-      - name: Check Decay scripts against the engine
-        working-directory: sindri-engine
-        run: cargo run --quiet -p decay-lsp -- --check ../low-tide-3d
-      - name: Play Low Tide headless
+        run: python3 -m unittest discover -s tests
+      - name: Build native tools and play the voyage
         working-directory: sindri-engine
         env:
-          LOW_TIDE_PROJECT: ${{ github.workspace }}/low-tide-3d
+          CARGO_PROFILE_DEV_DEBUG: 0
         run: |
-          cp ../low-tide-3d/tests/headless/low_tide_plays.rs crates/sindri-runtime/tests/low_tide_plays.rs
-          cargo test -p sindri-runtime --test low_tide_plays -- --nocapture
+          cargo build -p sindri-cli -p decay-lsp -p sindri-export --bin sindri --bin decay-lsp --bin sindri-export
+          export PATH="$PWD/target/debug:$PATH"
+          decay-lsp --check ../low-tide-3d
+          sindri project check ../low-tide-3d
+          ../low-tide-3d/tests/play.sh "$RUNNER_TEMP/shots"
+      - name: Upload gameplay captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: low-tide-voyage
+          path: ${{ runner.temp }}/shots
       - name: Export Low Tide scene
         working-directory: sindri-engine
-        run: cargo run -p sindri-export --bin sindri-export -- ../low-tide-3d "$RUNNER_TEMP/low-tide-web" --base /low-tide-3d/
+        run: target/debug/sindri-export ../low-tide-3d "$RUNNER_TEMP/low-tide-web" --base /low-tide-3d/
       - name: Build current Sindri player
         if: steps.player-cache.outputs.cache-hit != 'true'
         working-directory: sindri-engine

@@ -1,71 +1,57 @@
-# Low Tide 3D
+# Low Tide
 
-A separate 3D crawler experiment for Sindri. The isometric POC now renders the
-committed Astra cutaway GLB as an external model asset in native and WebGPU
-Sindri runtimes.
+Pilot the Wayfarer across the bed of a vanished sea. Walk around the cabin
+while the tracks roll, hunt for salvage at low water, and build a home that
+comes with you.
 
-See [the proof, limitations and reproduction commands](docs/POC.md). Requires
-[engine PR #507](https://github.com/vardirhq/sindri-engine/pull/507) (the 3D
-update), pinned in `.github/workflows/pages.yml`.
+## First voyage
 
-## Playing
+Walk out along the striped ramp on the right. The broken boat just east
+of the ramp has a wood crate and a fibre crate. Take each one back aboard
+separately. Approach the desk to the left of the rug, open the workbench,
+and build a kitchen garden. Pick up ore and scrap for the stove.
 
-The Keeper drives standing at the crawler's helm and turns with it; arrow keys
-drive. **F** leaves the helm. On foot, **WASD** walks relative to the camera
-and **Space** jumps. Walk the deck, out through the rear doorway and down the
-ramp. **E** picks up the alternator by the station and installs it at the
-crawler. Back at the helm, **F** takes it again. Hold the right mouse button
-to orbit the camera.
+Walk north to the brass wheel. Take the helm, raise the throttle, then leave
+the wheel to move around the cabin. The throttle stays set. Driving 30 metres
+ripens tomatoes. With salt from the flats in the hold, cook them at the stove
+for 90 seconds of full traction on soft ground. Brine and cliffs still block
+the crawler.
 
-### The first delivery
+| Action | Keyboard |
+| --- | --- |
+| Walk, steer, change throttle | WASD or arrows |
+| Interact, board, build, leave helm | E or Space |
+| Cycle all six workbench plans | Q |
+| Drop a crate, confirm discard, close bench | X |
+| Keep north up or follow the deck | Tab |
 
-Low Tide is heading toward a courier game: you move cargo between stations
-across a hostile, tidal seabed, and the crawler is your hauler and home. The
-first delivery runs once the engine is repaired:
+On touchscreens drag to move or steer. Use the contextual buttons to
+interact and tap Next to cycle both pages at the workbench. Leaving via
+the ramp cuts the throttle. The log gives a bearing back to the crawler.
 
-1. **Answer the radio** at the signal station (**ACCEPT**). The tide starts
-   rising, and a timer shows under the objective.
-2. **Fetch the battery pack** from the wreck in the north-west hollow, which
-   floods first (**PICK UP**). It rides on the Keeper's back and slows them down.
-3. **Haul it.** Carry it on foot, or put it on the crawler's rear deck
-   (**LOAD** / **UNLOAD** at the cargo bay) and drive. Wading through deep
-   water wears it down, and so do hard landings. On the deck it stays dry.
-4. **Deliver it** to the beacon (**DELIVER**) to light the signal. The HUD
-   reports the cargo's condition. If the tide reaches its peak first, the
-   route floods and the order fails. The water drains and the order reopens.
+## Life aboard
 
-Orders are data on their scene entity (cargo, destination, tide time).
-`scripts/courier.decay` holds the `Order` and `Cargo` scripts.
+- Build a bunk to wait out the flood while stopped. Walk beside it and
+  rest during rising, high or ebb tide. Storm lashings protect your cargo.
+- Add up to three stern sections, each with four new slots. Extra weight
+  slows you down. Upgrade the engine for 35% more power.
+- Swim to a golden float in deep water and dive. Follow the guide, collect
+  the ore and surface before you run out of air. Carry it home on a float.
+- Installed improvements and meals cooked persist in local Sindri saves.
+  Starting a new session resets the voyage, position, crop growth, cargo,
+  tide and wrecks. There is no hunger penalty or game over.
 
-On a phone, the screen is split. The **left half** is a floating stick that
-drives the crawler or walks the Keeper, and the **right half** turns the
-camera. The buttons appear only when they apply:
-- **LEAVE HELM / TAKE HELM** at the helm.
-- **JUMP** on foot.
-- **PICK UP / INSTALL** beside the alternator and back at the crawler.
-- The crawler's module toggles and **RESET** at the helm.
+## Development
 
-A line at the top says what to do next. `scripts/hud.decay` pins every control
-to the screen edges for any shape or orientation.
+Use the Sindri revision in `.sindri-engine`. From this directory run
+`sindri project check .`, `decay-lsp --check .`, `python3 -m unittest discover -s tests`
+and `tests/play.sh`. The latter drives a fresh headless player through the
+opening route and captures the home, workbench, garden and crawler underway.
+The Pages workflow builds the browser player and deploys on main only.
 
-On foot the Keeper is a physics character (PR #507's 3D character
-controller). It stands on the imported seabed and is blocked by the salvage
-props, which use their own GLBs as model colliders. The camera also pulls in
-against them. `tests/headless/low_tide_plays.rs` plays this loop headless on
-the engine in CI.
-
-![Crawler in Sindri](docs/proof/crawler-browser.png)
-
-## 3D assets
-
-The [Last Signal salvage pack](art/salvage/README.md) adds 14 reusable GLB
-models: radio and tide equipment, recoverable machinery, storage and modular
-wreck pieces. It includes editable source, sockets, collision proposals, a
-combined diorama and a separate `salvage-catalog.scene` for inspection.
-
-![Last Signal asset study](art/salvage/preview_diorama.png)
-
-The [Keeper character](art/characters/keeper/README.md) includes a static
-player mesh and a separate 17-joint rigged GLB with five animation clips. The
-rigged version awaits Sindri's skeletal-animation pipeline; neither version
-is wired into the playable scene yet.
+The game adapts the 2D Low Tide example in
+[vardirhq/sindri-engine](https://github.com/vardirhq/sindri-engine/tree/6d8f03c966929cbc52540219cb0dbc059a49f3f2/games/low-tide).
+The new cabin and Basin object illustrations are generated artwork. The
+seabed and fixture generators in tools require Pillow. The earlier
+[3D experiment](https://github.com/vardirhq/low-tide-3d/tree/081d31c9cd0a6a89f7ab8b921b5f6c69a19e3db5)
+is preserved in history.

@@ -1,0 +1,77 @@
+// Independent rudder linkage. Rotation here is relative to the deck.
+script Wheel {
+    fn update(dt: number) {
+        let angle = this.transform.rotation_z;
+        this.transform.rotation_z = lerp(angle, Game.rudder * 1.7, 1.0 - exp(-6.0 * dt));
+    }
+}
+
+script CloudShadow {
+    fn update(dt: number) {
+        let camera = World.find("Camera").transform.position;
+        this.transform.position = Vec3(camera.x, camera.y, 0.0);
+    }
+}
+
+// Recycle the same sprites in a moving window of 7-unit coastal cells.
+script Beach {
+    @export let slot: number = 0.0;
+    @export let size: number = 1.0;
+    var timer: number = 1.0;
+    fn update(dt: number) {
+        this.timer += dt;
+        if this.timer < 0.4 { return; }
+        this.timer = 0.0;
+        let at = World.find("Camera").transform.position;
+        let x = floor(at.x / 7.0);
+        let y = floor(at.y / 7.0);
+        let index = (this.slot * 17.0) % 48.0;
+        let c = index % 8.0;
+        let r = floor(index / 8.0);
+        let col = c + 8.0 * floor((x - c + 4.0) / 8.0);
+        let row = r + 6.0 * floor((y - r + 3.0) / 6.0);
+        let p = Vec2(col * 7.0 + 1.0 + 5.0 * basin_scatter(col,row,2.0),
+            row * 7.0 + 1.0 + 5.0 * basin_scatter(col,row,3.0));
+        this.transform.position = Vec3(p.x, p.y, 0.0);
+        this.transform.rotation_z = basin_scatter(col,row,4.0) * TAU;
+        let width = this.size * (0.85 + 0.55 * basin_scatter(col,row,6.0));
+        this.transform.scale = Vec3(width, width, 1.0);
+        this.sprite.tint.a = 1.0;
+        if wet_at(World.find("Basin"),p) { this.sprite.tint.a = 0.0; }
+    }
+}
+
+shared fn announce(words: String) {
+    Hud.on(World.find("Status")).news = words;
+    Game.news_time = 3.5;
+}
+
+shared fn installed(plan: Blueprint) -> bool {
+    return match plan {
+        Blueprint.Bunk => Game.has_bunk, Blueprint.Engine => Game.engine_level > 0.0,
+        Blueprint.Extension => Game.extensions >= 3.0, Blueprint.Garden => Game.garden,
+        Blueprint.Stove => Game.stove, Blueprint.Lashings => Game.lashed,
+    };
+}
+
+shared fn plan_key(plan: Blueprint) -> String {
+    return match plan {
+        Blueprint.Bunk => "bunk", Blueprint.Engine => "engine", Blueprint.Extension => "stern",
+        Blueprint.Garden => "garden", Blueprint.Stove => "stove", Blueprint.Lashings => "straps",
+    };
+}
+
+shared fn ingredient(plan: Blueprint, second: bool) -> Resource {
+    if second {
+        if plan == Blueprint.Bunk || plan == Blueprint.Garden { return Resource.Fibre; }
+        return Resource.Scrap;
+    }
+    if plan == Blueprint.Engine || plan == Blueprint.Stove { return Resource.Ore; }
+    if plan == Blueprint.Lashings { return Resource.Fibre; }
+    return Resource.Wood;
+}
+
+shared fn recipe_amount(plan: Blueprint) -> number {
+    if plan == Blueprint.Garden || plan == Blueprint.Stove || plan == Blueprint.Bunk { return 1.0; }
+    return 2.0;
+}

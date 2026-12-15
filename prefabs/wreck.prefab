@@ -1,0 +1,63 @@
+{
+ "format_version": 1,
+ "metadata": {
+  "name": "Basin wreck"
+ },
+ "entities": [
+  {
+   "id": "wreck",
+   "name": "Basin wreck",
+   "transform_3d": {
+    "position": [
+     0.0,
+     0.0,
+     0.05
+    ],
+    "rotation": [
+     0,
+     0,
+     0.0,
+     1.0
+    ],
+    "scale": [
+     7.0,
+     4.5,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/basin-life.png#wreck",
+     "layer": 1,
+     "tint": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    "sindri.tags": {
+     "tags": [
+      "wreck"
+     ]
+    },
+    "sindri.script": {
+     "source": "scripts/wreck.decay",
+     "script": "Wreck",
+     "properties": {
+      "template": "prefabs/cargo.prefab"
+     }
+    },
+    "sindri.light2d.occluder": {
+     "enabled": true,
+     "shape": "box",
+     "size": [
+      0.78,
+      0.5
+     ],
+     "points": []
+    }
+   }
+  }
+ ]
+}

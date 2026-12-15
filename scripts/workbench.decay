@@ -1,0 +1,146 @@
+// Blueprint selection and honest costs; the crawler owns the actual transaction.
+script Workbench {
+    var crawler: Entity = null;
+    var elements: List<Entity> = [];
+    var next_button: Entity = null;
+    var confirm: Entity = null;
+    var close_button: Entity = null;
+    var page: number = 0.0;
+    var plans: List<Entity> = [];
+
+    fn start() {
+        this.crawler = World.find("Crawler");
+        this.next_button = World.find("Next button");
+        this.confirm = World.find("Build confirm button");
+        this.close_button = World.find("Build close button");
+        for name in ["Build shade", "Build panel", "Build title", "Build stock",
+            "Plan Extension", "Plan Extension words", "Plan Bunk", "Plan Bunk words",
+            "Plan Engine", "Plan Engine words", "Plan Extension selected", "Plan Bunk selected",
+            "Plan Engine selected", "Build words", "Build status",
+            "Next button", "Next label", "Build confirm button", "Build confirm label",
+            "Build close button", "Build close label", "Build help"] {
+            this.elements.push(World.find(name));
+        }
+        this.plans = [World.find("Plan Extension"), World.find("Plan Bunk"), World.find("Plan Engine")];
+        Game.building = false;
+    }
+
+    fn open() {
+        Game.building = true;
+        this.page = 0.0;
+        Game.blueprint = Blueprint.Garden;
+        Game.build_result = BuildResult.None;
+    }
+
+    fn craft() { Crawler.on(this.crawler).build(Game.blueprint); }
+
+    fn choose(plan: Blueprint) {
+        Game.blueprint = plan;
+        Game.build_result = BuildResult.None;
+    }
+
+    fn update(dt: number) {
+        if Game.building {
+            if Action.pressed("cancel") || Ui.is_pressed(this.close_button) { Game.building = false; }
+            else {
+                if Action.pressed("next_plan") || Ui.is_pressed(this.next_button) {
+                    var next = 0.0;
+                    if Game.blueprint == recipe(0.0) { next = 1.0; }
+                    else if Game.blueprint == recipe(1.0) { next = 2.0; }
+                    else { this.page = 1.0 - this.page; }
+                    choose(recipe(next));
+                }
+                if Ui.is_pressed(this.plans[0]) { choose(recipe(0.0)); }
+                if Ui.is_pressed(this.plans[1]) { choose(recipe(1.0)); }
+                if Ui.is_pressed(this.plans[2]) { choose(recipe(2.0)); }
+                if Ui.is_pressed(this.confirm) { craft(); }
+            }
+        }
+        for element in this.elements { World.set_active(element, Game.building); }
+        for i in 0..6 {
+            let icon = World.find("Plan icon " + i);
+            World.set_active(icon, Game.building && floor(i / 3.0) == this.page);
+            icon.transform.position.x = -min(0.69, Viewport.aspect * 0.56);
+        }
+        if !Game.building { return; }
+        layout();
+        describe();
+    }
+
+    fn layout() {
+        let width = min(1.9, Viewport.aspect * 1.8);
+        let ratio = width / 1.9;
+        World.find("Build panel").transform.scale.x = width;
+        for plan in this.plans { plan.transform.scale.x = width - 0.12; }
+        for name in ["Next button", "Next label"] {
+            World.find(name).transform.position.x = -0.55 * ratio;
+        }
+        for name in ["Build close button", "Build close label"] {
+            World.find(name).transform.position.x = 0.55 * ratio;
+        }
+        this.next_button.transform.scale.x = 0.38 * ratio;
+        this.close_button.transform.scale.x = 0.38 * ratio;
+        this.confirm.transform.scale.x = 0.58 * ratio;
+    }
+
+    fn recipe(index: number) -> Blueprint {
+        return [Blueprint.Garden, Blueprint.Stove, Blueprint.Bunk, Blueprint.Extension,
+            Blueprint.Lashings, Blueprint.Engine][this.page * 3.0 + index];
+    }
+
+    fn describe() {
+        var heading = "HOME    /    1 OF 2";
+        if this.page > 0.0 { heading = "HAULAGE    /    2 OF 2"; }
+        Ui.set_text(World.find("Build title"), heading);
+        Ui.set_text(World.find("Build stock"), "Wood " + Game.wood + "    Scrap " + Game.scrap + "    Ore " + Game.ore + "\nFibre " + Game.fibre + "    Stone " + Game.stone + "    Salt " + Game.salt);
+        for i in 0..3 {
+            let plan = recipe(i);
+            let name = match plan {
+                Blueprint.Garden => "Kitchen garden", Blueprint.Stove => "Copper stove",
+                Blueprint.Bunk => "Quilted bunk", Blueprint.Extension => "Stern extension",
+                Blueprint.Lashings => "Storm lashings", Blueprint.Engine => "Engine upgrade",
+            };
+            let row = ["Plan Extension", "Plan Bunk", "Plan Engine"][i];
+            let selected = World.find(row + " selected");
+            World.set_active(selected, plan == Game.blueprint);
+            selected.transform.scale.x = min(1.9, Viewport.aspect * 1.8) - 0.12;
+            Ui.set_text(World.find(row + " words"), name + "\n" + availability(plan));
+        }
+        let detail = match Game.blueprint {
+            Blueprint.Extension => "Two more rows and four cargo slots\nExtensions " + Game.extensions + " / 3",
+            Blueprint.Bunk => "Sleep through the flood\nStop and rest beside the bunk",
+            Blueprint.Engine => "A stronger engine\n35% more power",
+            Blueprint.Garden => "Grow tomatoes as you drive\nOne crop every 30 metres",
+            Blueprint.Stove => "Cook tomatoes with salt\nFull traction for 90 seconds",
+            Blueprint.Lashings => "Secure the hold\nFloods spare your cargo",
+        };
+        Ui.set_text(World.find("Build words"), detail);
+        var status = availability(Game.blueprint);
+        if Game.build_result == BuildResult.Built { status = "Built and saved aboard"; }
+        if Game.build_result == BuildResult.Missing { status = "Bring supplies up the ramp"; }
+        Ui.set_text(World.find("Build status"), status);
+        Ui.set_text(World.find("Build confirm label"), "Build");
+        Ui.set_text(World.find("Next label"), "Next");
+        Ui.set_text(World.find("Build close label"), "Close");
+        var help = "Q  next plan    E  build    X  close";
+        if Game.touch { help = "Next cycles through both pages"; }
+        Ui.set_text(World.find("Build help"), help);
+    }
+
+    fn stock(kind: Resource) -> number {
+        return match kind {
+            Resource.Wood => Game.wood, Resource.Ore => Game.ore, Resource.Fibre => Game.fibre,
+            Resource.Scrap => Game.scrap, Resource.Salt => Game.salt, Resource.Stone => Game.stone, _ => 0.0,
+        };
+    }
+
+    fn availability(plan: Blueprint) -> String {
+        if installed(plan) { return "Installed"; }
+        let amount = recipe_amount(plan);
+        let a = ingredient(plan, false);
+        let b = ingredient(plan, true);
+
+        if stock(a) >= amount && stock(b) >= amount { return "Ready to build"; }
+        return amount + " " + cargo_name(a) + " + " + amount + " " + cargo_name(b);
+    }
+}
