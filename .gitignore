@@ -1,3 +1,4 @@
-Low_Tide_Kit/starter_crawler_clean_base.glb
 __pycache__/
-art/drafts/out/
+*.pyc
+/tests/shots/
+/web/
