@@ -467,7 +467,7 @@
       "crate-salt",
       "deck",
       "engine-upgraded",
-      "wall"
+      "deck"
      ],
      "columns": 11,
      "rows": 18,
@@ -13728,6 +13728,186 @@
     }
    },
    "disabled": true
+  },
+  {
+   "id": "bay0",
+   "name": "bay0",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -12,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     2,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bay.png",
+     "layer": 3
+    }
+   }
+  },
+  {
+   "id": "bumper0",
+   "name": "bumper0",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -13.5,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     1,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bumper.png",
+     "layer": 3
+    }
+   }
+  },
+  {
+   "id": "bay1",
+   "name": "bay1",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -14,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     2,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bay.png",
+     "layer": 3
+    }
+   }
+  },
+  {
+   "id": "bumper1",
+   "name": "bumper1",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -15.5,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     1,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bumper.png",
+     "layer": 3
+    }
+   }
+  },
+  {
+   "id": "bay2",
+   "name": "bay2",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -16,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     2,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bay.png",
+     "layer": 3
+    }
+   }
+  },
+  {
+   "id": "bumper2",
+   "name": "bumper2",
+   "parent": "deck",
+   "disabled": true,
+   "transform_3d": {
+    "position": [
+     5.5,
+     -17.5,
+     0.04
+    ],
+    "rotation": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "scale": [
+     5,
+     1,
+     1
+    ]
+   },
+   "components": {
+    "sindri.sprite": {
+     "texture": "textures/bumper.png",
+     "layer": 3
+    }
+   }
   }
  ]
 }

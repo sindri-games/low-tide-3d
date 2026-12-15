@@ -45,3 +45,58 @@ for i in range(0,48,12):
     d.polygon((pt(i,68),pt(i+12,18),pt(i+24,0)), '#b84729' if not i else '#c49247')
 d.ellipse((86,86,106,106),'#382421','#efc567',4)
 img.save(out/'compass.png')
+
+# A two-row hold bolts onto the stern. Leave a clear aisle through each bay.
+def panel(x,y,w,h,colors):
+    for i,c in enumerate(colors):
+        m=i*2
+        d.rounded_rectangle((x+m,y+m,x+w-m,y+h-m),max(1,8-m),c)
+def rivet(x,y):
+    for r,c in [(4,'#301e1a'),(3,'#a45b2f'),(2,'#ffdc80')]:
+        d.ellipse((x-r,y-r,x+r,y+r),c)
+    d.point((x-1,y-1),'#fffec6')
+iron=['#25191d','#975036','#ffae53','#7a3820','#294047']
+copper=['#321720','#a44420','#ffc765','#d96c26','#a93817']
+img=Image.new('RGBA',(320,128))
+d=ImageDraw.Draw(img)
+d.rectangle((0,0,319,127),'#281920')
+for y in range(0,128,16):
+    for i,c in enumerate(['#71351f','#efa651','#c47634','#b36631']):
+        d.rectangle((12,y+i,307,y+14-i),c)
+    for x in (139,179):
+        d.point((x,y+6),'#602e1e')
+        d.line((x+2,y+10,x+18,y+10),'#c97632')
+for x in (10,234):
+    panel(x,0,74,127,iron)
+    for y in range(6,122,8):
+        d.line((x+10,y,x+64,y),'#0c171a',4)
+        d.line((x+10,y+2,x+64,y+2),'#5d6661')
+    for y in (0,64):
+        panel(x+18,y+2,40,59,copper)
+        for k in range(5):
+            d.line((x+29,y+19+k*6,x+47,y+19+k*6),'#3d231c',3)
+        for a in (7,67):rivet(x+a,y+32)
+for x in (65,193):
+    for y in (1,65):
+        panel(x,y,61,61,iron)
+        for j in range(10,55,5):
+            d.line((x+j,y+10,x+j,y+52),'#141c1d',2)
+            d.line((x+10,y+j,x+52,y+j),'#745242',2)
+        for a in (7,54):
+            for b in (7,54):rivet(x+a,y+b)
+img.save(out/'bay.png')
+img=Image.new('RGBA',(320,64))
+d=ImageDraw.Draw(img)
+panel(0,0,319,61,iron)
+for x in (5,221):
+    panel(x,5,93,47,copper)
+    for i in range(15,80,9):
+        d.line((x+i,15,x+i,40),'#4a2117',5)
+        d.line((x+i+2,15,x+i+2,40),'#e26421')
+    for a in (8,85):
+        for b in (12,36):rivet(x+a,b)
+panel(102,3,115,52,copper)
+panel(119,7,81,33,iron)
+for x in range(130,195,9):
+    d.line((x,17,x,29),'#100f13',5)
+img.save(out/'bumper.png')

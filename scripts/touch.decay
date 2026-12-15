@@ -46,6 +46,8 @@ script TouchControls {
         this.use_button.transform.scale.x = width;
         this.drop_button.transform.scale.x = width;
         World.set_active(this.use_button, playing && has_use_action());
+        this.view_button.transform.position.y = -0.37;
+        if Viewport.aspect < 1.0 { this.view_button.transform.position.y = -0.126; }
         World.set_active(this.view_button, playing && !Game.diving);
         World.set_active(this.drop_button, playing && (Game.hint == Hint.Jettison || Game.carried_kind != Resource.None || Game.building || Game.diving));
         Ui.set_text(this.use_label, use_words());

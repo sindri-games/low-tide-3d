@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]/'textures'
 grid=json.loads((ROOT/'terrain.sheet').read_text())['grid']
 N=64
 img=Image.new('RGB',(6*N,13*N))
-colors=dict(salt='ccb28f',crust='c9b28d',sand='cfa877',mud='937767',reef='b99078',kelp='c7af8b',rock='877d73',grass='7f995f',leaves='79905f',trunk='75523a',dirt='946745',brine='197988')
+colors=dict(salt='ccb28f',crust='c9b28d',sand='cfa877',mud='937767',reef='b99078',kelp='c7af8b',rock='877d73',grass='c9b28d',leaves='c9b28d',trunk='75523a',dirt='946745',brine='197988')
 for i,name in enumerate(grid['names']):
     kind,n=name.split('-')
     rng=random.Random(i*932)
@@ -27,13 +27,13 @@ for i,name in enumerate(grid['names']):
         a=r()*2+.4
         d.ellipse((x-a,y,x+a,y+a*.55),shade(r()*34-18))
     if kind in ('grass','kelp','leaves'):
-        for j in range(dict(grass=10,kelp=3,leaves=38)[kind]):
-            x,y=r()*N,r()*N
+        for j in range(dict(grass=25,kelp=3,leaves=41)[kind]):
+            x,y=6+r()*(N-12),6+r()*(N-12)
             for k in range(6):
                 a=r()*6.28
                 b=r()*7+2
                 q=(x+b*math.cos(a),y+b*math.sin(a))
-                c=shade(r()*48-21) if kind!='kelp' else rng.choice(['#977f52','#aca264','#a38d62'])
+                c=rng.choice(['#849457','#9aaa5a','#7a8c55','#bfb261']) if kind!='kelp' else rng.choice(['#977f52','#aca264','#a38d62'])
                 d.line((x+1,y+2,q[0]+1,q[1]+2),shade(-30),3)
                 d.line((x,y,*q),c,3)
                 d.line((x,y-1,*q),shade(24))

@@ -277,13 +277,13 @@ script Crawler {
                 var tile = 0.0;
                 if column == 3.0 || column == 7.0 || row == last { tile = 23.0; }
                 Grid.set_tile(this.deck, column, row, tile);
-                Grid.set_tile(this.floors, column, row, 15.0);
+                Grid.set_tile(this.floors, column, row, 0.0);
             }
             if row < last {
                 Grid.set_tile(this.deck, 2.0, row, 9.0);
                 Grid.set_tile(this.deck, 8.0, row, 9.0);
-                Grid.set_tile(this.floors, 2.0, row, 15.0);
-                Grid.set_tile(this.floors, 8.0, row, 15.0);
+                Grid.set_tile(this.floors, 2.0, row, 0.0);
+                Grid.set_tile(this.floors, 8.0, row, 0.0);
                 World.set_active(World.find("Port tread " + row), true);
                 World.set_active(World.find("Starboard tread " + row), true);
                 this.hold_columns.push(4.0);
@@ -292,6 +292,11 @@ script Crawler {
                 this.hold_rows.push(row);
             }
         }
+        if Game.extensions > 0.0 {
+            World.set_active(World.find("bumper" + (Game.extensions - 1.0)), false);
+        }
+        World.set_active(World.find("bay" + Game.extensions), true);
+        World.set_active(World.find("bumper" + Game.extensions), true);
         Game.hull_bottom += 2.0;
         Game.extensions += 1.0;
         Game.capacity = this.hold_columns.length;

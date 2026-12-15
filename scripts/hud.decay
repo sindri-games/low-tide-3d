@@ -24,7 +24,7 @@ script Hud {
         var notice = "";
         if Game.news_time > 0.0 { notice = this.news; }
         if this.washed_notice > 0.0 { notice = "Cargo washed away by the tide"; }
-        if Game.flooded && !Game.diving { notice = "Flooded flats: swim out or wait for the ebb"; }
+        if Game.flooded && !Game.diving && notice == "" { notice = "Flats flooded. Swim or wait for the ebb."; }
         if Game.dive_notice > 0.0 {
             notice = match Game.dive_report {
                 DiveReport.Recovered => "Ore on a float: swim it back up the ramp",
@@ -42,7 +42,11 @@ script Hud {
         let width = min(1.68, Viewport.aspect * 1.85);
         World.find("Hint panel").transform.scale.x = width;
         World.find("Context panel").transform.scale.x = min(1.7, width);
-        World.find("Notice panel").transform.scale.x = min(1.7, width);
+        var notice_y = 0.55;
+        if Viewport.aspect >= 1.5 { notice_y = 1.91; }
+        World.find("Notice panel").transform.position.y = notice_y;
+        World.find("Notice").transform.position.y = notice_y;
+        World.find("Notice panel").transform.scale.x = min(1.14, width);
     }
 
     fn logbook() {
@@ -75,7 +79,7 @@ script Hud {
         }
         if Game.meals > 0.0 {
             title = "04    /    ROOM TO GROW";
-            words = "Build a bunk and extend the stern.\nQ cycles through six plans.";
+            words = "Build a bunk and extend the stern.\nBrowse plans at the desk.";
             if Game.has_bunk && Game.extensions > 0.0 {
                 title = "05    /    WEATHERPROOF";
                 words = "Secure the cargo and upgrade\nthe engine at the desk.";

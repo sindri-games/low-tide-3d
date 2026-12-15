@@ -32,3 +32,13 @@ class HomeTests(unittest.TestCase):
                 self.assertGreater(min(w,h), 0)
                 self.assertGreaterEqual(min(x,y), 0)
                 self.assertLessEqual(max(x+w,y+h), 1.00001)
+
+    def test_hold_extensions(self):
+        for i in range(3):
+            for kind, y in [('bay', 12), ('bumper', 13.5)]:
+                part = ENTITIES[kind + str(i)]
+                self.assertEqual(part['parent'], 'deck')
+                self.assertTrue(part['disabled'])
+                self.assertEqual(part['transform_3d']['position'][1], -y - 2*i)
+                self.assertLess(part['components']['sindri.sprite']['layer'],
+                                ENTITIES['deck']['components']['sindri.tilemap']['layer'])
